@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="NOVA OS is an interactive desktop environment simulation that runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NOVA OS — Browser Desktop">
+<meta property="og:description" content="Explore a desktop-inspired environment, right in your browser.">
+<meta property="og:url" content="https://novaos.tdasistan.com.tr/">
+<link rel="canonical" href="https://novaos.tdasistan.com.tr/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="assets/images/icon.png">
+<title>NOVA OS — Browser Desktop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="boot" class="screen"></div>
+<div id="desktop" hidden>
+  <div id="icons"></div>
+  <div id="windows"></div>
+  <div id="launcher" class="glass pop" hidden></div>
+  <div id="notifs" class="glass pop side" hidden></div>
+  <div id="quick" class="glass pop side" hidden></div>
+  <div id="menu" class="glass pop" hidden></div>
+  <nav id="dock" class="glass"></nav>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="ask"></dialog>
+<div id="dim"></div>
+<script src="script.js"></script>
+</body>
+</html>
