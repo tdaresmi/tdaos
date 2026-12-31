@@ -1,26 +1,35 @@
-# NOVA OS 1.0
+# TDA OS 1.0
 
-NOVA OS, gerçek bir işletim sistemi değil; HTML, CSS ve JavaScript ile hazırlanmış, tarayıcıda çalışan etkileşimli bir masaüstü simülasyonudur. Backend, veritabanı, derleme veya paket kurulumu gerektirmez.
+TDA OS is a browser-based desktop environment built with plain HTML, CSS and JavaScript. It is not a real operating system.
 
-## Siteyi kendi hosting alanınızda yayınlama
+## Features
+- Boot screen and local profile selection (your profile or Guest)
+- Desktop, dock, app launcher, context menu, notifications, quick settings
+- Windows that move, resize, minimize, maximize and close
+- File Manager (virtual files), TDA Browser, Terminal, Settings, Notes, Calculator, App Center, System Monitor
+- Dark and light themes, four wallpapers
 
-1. İndirdiğiniz ZIP dosyasını bilgisayarınızda açın.
-2. ZIP içindeki site dosyalarını (özellikle `index.html`, `styles.css`, `script.js`, `favicon.svg` ve `assets/` klasörü) hosting panelinizin web kök klasörüne yükleyin. Çoğu cPanel hostingde bu klasör `public_html` olur. Dosyalar bir alt klasörde kalmamalı; `index.html` doğrudan web kökünde bulunmalıdır.
-3. Alan adı ayarlarınızdan `novaos.tdasistan.com.tr` adresini aynı hosting hesabının web kök klasörüne yönlendirin. DNS kayıt türü ve hedef değer hosting sağlayıcınıza göre değişir; panelinizde gösterilen A veya CNAME hedefini kullanın.
-4. Hosting panelinizde alan adı için ücretsiz SSL/HTTPS sertifikasını etkinleştirin. DNS güncellemesi tamamlandığında `https://novaos.tdasistan.com.tr` adresini açıp sayfanın yüklendiğini kontrol edin.
+## Installation
+No build step or dependencies. Keep `index.html`, `styles.css` and `script.js` in one folder and open `index.html`.
+Optional local server: `python3 -m http.server`, then visit http://localhost:8000
 
-Bu paket dosyaları sizin sunucunuza otomatik yüklemez ve DNS ayarlarını değiştirmez. Hosting sağlayıcısına göre menü adları değişebilir.
+## Browser compatibility
+Intended for current Chrome, Edge, Firefox and Safari (roughly 2023 or newer). Version 1.0 was tested only in headless Chromium.
 
-## Yerelde çalıştırma
+## Keyboard
+Tab moves between controls. With a window title bar focused, arrow keys move the window. Escape closes dialogs and pop-up panels. Terminal: Up/Down for history.
 
-Dosyaları aynı klasörde tutun ve `index.html` dosyasını güncel bir tarayıcıda açın. İsteğe bağlı olarak klasörde `python3 -m http.server 8000` komutunu çalıştırıp `http://localhost:8000` adresini ziyaret edebilirsiniz.
+## Privacy and local storage
+- Settings, notes and virtual files are stored unencrypted in this browser's localStorage (`tda.settings`, `tda.fs`, `tda.notes`).
+- No accounts, analytics or backend. Visiting a site in TDA Browser, or using its web search link (DuckDuckGo), contacts that external service.
+- Profiles are local interface profiles, not secure accounts. There are no passwords and Guest sees the same data.
+- Erase everything with Settings > Erase all TDA data. Clearing browser data also deletes it.
+- Depending on the browser, pages opened from local files may share storage.
 
-## Uygulamalar ve kısıtlamalar
-
-Masaüstünde uygulama başlatıcısı, dosya yöneticisi, NOVA Browser, terminal, ayarlar, notlar, hesap makinesi, App Center ve Sistem Monitörü bulunur. Pencereler taşınabilir, yeniden boyutlandırılabilir, küçültülebilir, büyütülebilir ve kapatılabilir. Küçük ekranlarda uygulama pencereleri ekrana uyarlanır; mobilde pencere boyutlandırma desteklenmez.
-
-Ayarlar, notlar ve sanal dosyalar şifrelenmeden, yalnızca o tarayıcının `localStorage` alanında tutulur. Bu veriler başka cihazlarla eşitlenmez; tarayıcı verisini temizlemek bunları siler. Profiller yerel arayüz seçimidir, güvenli hesap değildir ve parola kullanmaz. Sistem Monitörü ve parlaklık değerleri simüle edilmiştir. NOVA Browser içinden ziyaret edilen dış siteler kendi hizmetlerine bağlanır; bazı siteler çerçevelemeyi engelleyebilir, bu durumda yeni sekmede açma bağlantısı kullanılabilir. Kaynak arayüz dili İngilizcedir.
-
-## Dosyalar
-
-`index.html` uygulama girişidir; `styles.css` görünümü, `script.js` uygulama davranışını, `favicon.svg` sekme simgesini ve `assets/images/icon.png` uygulama simgesini içerir. Sunucuda bu dosyaların aynı göreli yollarla korunması gerekir.
+## Known limitations
+- Many sites refuse to be framed, and others break under the restricted iframe sandbox (no cookies or site storage). Use "Open in a new tab".
+- Back/Forward do not track links followed inside an embedded page.
+- Monitor statistics and brightness are simulated; volume affects only a UI beep.
+- Running TDA OS in two tabs can overwrite changes.
+- No file import/export or moving files between folders.
+- No resizing on phones; touch long-press may not open the desktop menu (notably iOS).

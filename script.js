@@ -3,14 +3,23 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem('nova.' + k)) ?? d; } catch { return d; } };
+/* Move data saved under the previous name (NOVA OS). */
+try {
+  for (const k of ['settings', 'fs', 'notes']) {
+    const old = localStorage.getItem('nova.' + k);
+    if (old === null) continue;
+    if (localStorage.getItem('tda.' + k) === null) localStorage.setItem('tda.' + k, old.replace('"Nova User"', '"TDA User"').replace('Welcome to NOVA OS', 'Welcome to TDA OS'));
+    localStorage.removeItem('nova.' + k);
+  }
+} catch { /* storage unavailable */ }
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('tda.' + k)) ?? d; } catch { return d; } };
 let warned = false;
-const save = (k, v) => { try { localStorage.setItem('nova.' + k, JSON.stringify(v)); warned = false; } catch { if (!warned) notify('Could not save: browser storage is unavailable or full. Changes may be lost.'); warned = true; } };
+const save = (k, v) => { try { localStorage.setItem('tda.' + k, JSON.stringify(v)); warned = false; } catch { if (!warned) notify('Could not save: browser storage is unavailable or full. Changes may be lost.'); warned = true; } };
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 /* Keep only strings and folders from stored data. */
 const cleanTree = o => Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== '__proto__' && (typeof v === 'string' || isObj(v))).map(([k, v]) => [k, typeof v === 'string' ? v : cleanTree(v)]));
 
-const defaults = { theme: 'dark', wall: 0, accent: '#4f8cff', motion: true, large: false, name: 'Nova User', volume: 60, bright: 100 };
+const defaults = { theme: 'dark', wall: 0, accent: '#4f8cff', motion: true, large: false, name: 'TDA User', volume: 60, bright: 100 };
 const stored = load('settings', {});
 const num = (v, lo, hi, d) => Number.isFinite(v) && v >= lo && v <= hi ? v : d;
 const settings = {
@@ -22,7 +31,7 @@ const settings = {
 };
 let guest = false;
 const user = () => guest ? 'Guest' : settings.name;
-let fs = load('fs', { Desktop: { 'Welcome.txt': 'Welcome to NOVA OS. Right-click the desktop for more options.' }, Documents: {}, Pictures: {} });
+let fs = load('fs', { Desktop: { 'Welcome.txt': 'Welcome to TDA OS. Right-click the desktop for more options.' }, Documents: {}, Pictures: {} });
 fs = isObj(fs) ? cleanTree(fs) : { Desktop: {}, Documents: {}, Pictures: {} };
 let notes = load('notes', []);
 notes = Array.isArray(notes) ? notes.filter(n => Number.isFinite(n?.id) && typeof n.text === 'string') : [];
@@ -30,7 +39,7 @@ const alerts = [];
 const started = Date.now();
 
 const paths = {
-  nova: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',
+  tda: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',
   files: 'M3 6h6l2 2h10v11H3z', browser: 'M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
   terminal: 'M3 4h18v16H3zM7 9l3 3-3 3M13 15h4', settings: 'M4 7h10M18 7h2M14 4v6M4 17h2M10 17h10M10 14v6',
   notes: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', calc: 'M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0',
@@ -137,17 +146,17 @@ const APPS = {
     return { show, stop: () => document.removeEventListener('fs', draw) };
   } },
 
-  browser: { name: 'NOVA Browser', run(body) {
-    const history = ['nova://home']; let i = 0;
+  browser: { name: 'TDA Browser', run(body) {
+    const history = ['tda://home']; let i = 0;
     body.innerHTML = `<form class="row"><button type="button" data-a="back">Back</button><button type="button" data-a="fwd">Forward</button><button type="button" data-a="home">Home</button><input aria-label="Address" placeholder="Search or enter address"><button>Go</button></form><section style="height:100%"></section>`;
     const input = $('input', body), view = $('section', body);
     const go = u => { history.splice(i + 1); history.push(u); i++; draw(); };
     const parse = t => {
-      if (t.startsWith('nova://')) return t;
+      if (t.startsWith('tda://')) return t;
       if (/^(https?:\/\/\S+|[\w-]+(\.[\w-]+)+(:\d+)?([/?#]\S*)?)$/i.test(t)) {
         try { const u = new URL(/^https?:/i.test(t) ? t : 'https://' + t); if (!u.username && !u.password) return u.href; } catch { /* search instead */ }
       }
-      return 'nova://search?q=' + encodeURIComponent(t);
+      return 'tda://search?q=' + encodeURIComponent(t);
     };
     function draw() {
       const url = history[i]; input.value = url;
@@ -156,35 +165,35 @@ const APPS = {
         view.innerHTML = `<p class="row muted">Some sites block embedding. <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Open in a new tab</a></p><iframe title="Web page" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" src="${esc(url)}"></iframe>`;
         return;
       }
-      if (url.startsWith('nova://search')) {
+      if (url.startsWith('tda://search')) {
         const q = new URLSearchParams(url.split('?')[1]).get('q') || '';
         const hits = Object.entries(APPS).filter(([, a]) => a.name.toLowerCase().includes(q.toLowerCase()));
-        view.innerHTML = `<h2>Results for “${esc(q)}”</h2><p>${hits.length ? '' : '<span class="muted">No NOVA apps match.</span>'}</p><p style="margin-top:12px"><a href="https://duckduckgo.com/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Search the web in a new tab</a></p>`;
+        view.innerHTML = `<h2>Results for “${esc(q)}”</h2><p>${hits.length ? '' : '<span class="muted">No TDA apps match.</span>'}</p><p style="margin-top:12px"><a href="https://duckduckgo.com/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Search the web in a new tab</a></p>`;
         hits.forEach(([id, a]) => { const b = document.createElement('button'); b.textContent = 'Open ' + a.name; b.onclick = () => openApp(id); $('p', view).append(b); });
-      } else if (url === 'nova://about') {
-        view.innerHTML = '<h2>About NOVA Browser</h2><p>A lightweight browser built into NOVA OS.</p>';
+      } else if (url === 'tda://about') {
+        view.innerHTML = '<h2>About TDA Browser</h2><p>A lightweight browser built into TDA OS.</p>';
       } else {
-        view.innerHTML = url === 'nova://home' ? '<div class="empty">' + icon('nova') + '<h2>NOVA Browser</h2><p>Type a search or address above.</p><p><button>About this browser</button></p></div>' : '<p class="empty">Page not found. Select Home to start again.</p>';
-        const b = $('button', view); if (b) b.onclick = () => go('nova://about');
+        view.innerHTML = url === 'tda://home' ? '<div class="empty">' + icon('tda') + '<h2>TDA Browser</h2><p>Type a search or address above.</p><p><button>About this browser</button></p></div>' : '<p class="empty">Page not found. Select Home to start again.</p>';
+        const b = $('button', view); if (b) b.onclick = () => go('tda://about');
       }
     }
     $('form', body).onsubmit = e => { e.preventDefault(); const t = input.value.trim(); if (t) go(parse(t)); };
     $('[data-a=back]', body).onclick = () => { i--; draw(); };
     $('[data-a=fwd]', body).onclick = () => { i++; draw(); };
-    $('[data-a=home]', body).onclick = () => go('nova://home');
+    $('[data-a=home]', body).onclick = () => go('tda://home');
     draw();
   } },
 
   terminal: { name: 'Terminal', run(body) {
     body.classList.add('term');
-    body.innerHTML = '<div>NOVA OS terminal. Type "help".</div><form><span>nova$</span><input aria-label="Command" autocomplete="off" spellcheck="false"></form>';
+    body.innerHTML = '<div>TDA OS terminal. Type "help".</div><form><span>tda$</span><input aria-label="Command" autocomplete="off" spellcheck="false"></form>';
     const out = $('div', body), input = $('input', body), past = []; let at = 0;
     const commands = {
       help: () => 'help, clear, date, time, about, echo <text>, ls [folder]',
       date: () => new Date().toDateString(),
       time: () => new Date().toLocaleTimeString(),
       echo: a => a,
-      about: () => `NOVA OS 1.0\nUser: ${user()}\nTheme: ${settings.theme}\nDisplay: ${innerWidth}x${innerHeight}\nSession: ${Math.floor((Date.now() - started) / 60000)} min`,
+      about: () => `TDA OS 1.0\nUser: ${user()}\nTheme: ${settings.theme}\nDisplay: ${innerWidth}x${innerHeight}\nSession: ${Math.floor((Date.now() - started) / 60000)} min`,
       ls: a => { const d = dir(a.split('/').filter(Boolean)); return typeof d === 'object' ? Object.entries(d).map(([n, v]) => n + (typeof v === 'object' ? '/' : '')).join('  ') || '(empty)' : `ls: no such folder: ${a}`; }
     };
     $('form', body).onsubmit = e => {
@@ -192,7 +201,7 @@ const APPS = {
       const line = input.value.trim(), [cmd, ...rest] = line.split(' '); input.value = '';
       if (line) past.push(line); at = past.length;
       if (cmd === 'clear') return void (out.textContent = '');
-      out.textContent += `\nnova$ ${line}` + (cmd ? '\n' + (Object.hasOwn(commands, cmd) ? commands[cmd](rest.join(' ')) : `Unknown command: ${cmd}. Type "help".`) : '');
+      out.textContent += `\ntda$ ${line}` + (cmd ? '\n' + (Object.hasOwn(commands, cmd) ? commands[cmd](rest.join(' ')) : `Unknown command: ${cmd}. Type "help".`) : '');
       body.scrollTop = body.scrollHeight;
     };
     input.onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1))); input.value = past[at] || ''; } };
@@ -205,17 +214,17 @@ const APPS = {
     body.innerHTML = `<h3>Wallpaper</h3><div class="row">${walls.map((w, n) => `<button class="swatch" data-w="${n}">${w}</button>`).join('')}</div>
     <h3>Theme</h3><div class="row"><button data-t="dark">Dark</button><button data-t="light">Light</button></div>
     <h3>Interface</h3><label class="set">Accent color<input type="color" data-k="accent"></label><label class="set">Animations<input type="checkbox" data-k="motion"></label><label class="set">Large icons<input type="checkbox" data-k="large"></label>
-    <h3>Profile</h3><label class="set">Name<input data-k="name" maxlength="30" style="max-width:200px"></label><p><button data-a="reset">Erase all NOVA data</button></p>`;
+    <h3>Profile</h3><label class="set">Name<input data-k="name" maxlength="30" style="max-width:200px"></label><p><button data-a="reset">Erase all TDA data</button></p>`;
     const mark = () => { $$('[data-w]', body).forEach(b => b.classList.toggle('on', +b.dataset.w === settings.wall)); $$('[data-t]', body).forEach(b => b.classList.toggle('on', b.dataset.t === settings.theme)); };
     $$('[data-w]', body).forEach(b => b.onclick = () => { settings.wall = +b.dataset.w; apply(); mark(); });
     $$('[data-t]', body).forEach(b => b.onclick = () => { settings.theme = b.dataset.t; apply(); mark(); });
     $$('[data-k]', body).forEach(el => {
       const k = el.dataset.k, p = el.type === 'checkbox' ? 'checked' : 'value';
-      el.oninput = () => { settings[k] = k === 'name' ? el.value.trim() || 'Nova User' : el[p]; apply(); };
+      el.oninput = () => { settings[k] = k === 'name' ? el.value.trim() || 'TDA User' : el[p]; apply(); };
     });
     $('[data-a=reset]', body).onclick = async () => {
       if (!await ask('Erase all notes, files and settings?', null)) return;
-      try { ['settings', 'fs', 'notes'].forEach(k => localStorage.removeItem('nova.' + k)); } catch { /* storage blocked */ }
+      try { ['settings', 'fs', 'notes'].forEach(k => localStorage.removeItem('tda.' + k)); } catch { /* storage blocked */ }
       location.reload();
     };
     const sync = () => { mark(); $$('[data-k]', body).forEach(el => { if (el !== document.activeElement) el[el.type === 'checkbox' ? 'checked' : 'value'] = settings[el.dataset.k]; }); };
@@ -377,7 +386,7 @@ function renderDock() {
   const dock = $('#dock');
   const make = (label, html, action, cls = '') => { const b = document.createElement('button'); b.title = label; b.setAttribute('aria-label', label); b.className = cls; b.innerHTML = html; b.onclick = action; return b; };
   dock.replaceChildren(
-    make('Start menu', `<span class="tile">${icon('nova')}</span>`, launcher),
+    make('Start menu', `<span class="tile">${icon('tda')}</span>`, launcher),
     ...Object.entries(APPS).map(([id, a]) => make(a.name, `<span class="tile">${icon(id)}</span>`, () => {
       const w = wins[id];
       if (w?.el.classList.contains('active') && !w.el.classList.contains('min')) $('header button', w.el).click(); else openApp(id);
@@ -407,7 +416,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop,#doc
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.pop').some(p => !p.hidden)) { closePops(); opener?.focus(); } });
 
 /* ---------- startup ---------- */
-const logo = `<div class="logo">${icon('nova').replace('<svg', '<svg style="width:100%;height:100%"')}</div>`;
+const logo = `<div class="logo">${icon('tda').replace('<svg', '<svg style="width:100%;height:100%"')}</div>`;
 function screen(html) { const s = $('#boot'); s.hidden = false; s.innerHTML = html; return s; }
 function profiles() {
   $('#desktop').hidden = true;
@@ -420,5 +429,5 @@ function profiles() {
   });
 }
 apply(); renderDesktop(); renderDock(); setInterval(tickClock, 1000);
-screen(`${logo}<h1>NOVA OS</h1><div class="load"><i></i></div>`);
+screen(`${logo}<h1>TDA OS</h1><div class="load"><i></i></div>`);
 setTimeout(profiles, 1900);
