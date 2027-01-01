@@ -417,17 +417,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $$('.pop')
 
 /* ---------- startup ---------- */
 const logo = `<div class="logo">${icon('tda').replace('<svg', '<svg style="width:100%;height:100%"')}</div>`;
-function screen(html) { const s = $('#boot'); s.hidden = false; s.innerHTML = html; return s; }
+function screen(html) { $('#boot').hidden = false; const s = $('#stage'); s.innerHTML = html; return s; }
 function profiles() {
   $('#desktop').hidden = true;
-  const s = screen(`${logo}<h1>Welcome</h1><p>Choose a profile</p><small>Local interface profiles only, not secure accounts.<br>No password; both share the same data.</small><div class="row"><button><span class="avatar">${esc(settings.name[0].toUpperCase())}</span>${esc(settings.name)}</button><button><span class="avatar">G</span>Guest</button></div>`);
+  const s = screen(`${logo}<h2>Welcome</h2><p>Choose a profile</p><small>Local interface profiles only, not secure accounts.<br>No password; both share the same data.</small><div class="row"><button><span class="avatar">${esc(settings.name[0].toUpperCase())}</span>${esc(settings.name)}</button><button><span class="avatar">G</span>Guest</button></div>`);
   $('button', s).focus();
   $$('button', s).forEach((b, i) => b.onclick = () => {
     guest = i === 1;
-    s.hidden = true; $('#desktop').hidden = false;
+    $('#boot').hidden = true; $('#desktop').hidden = false;
     notify('Welcome, ' + user()); $('#dock button').focus();
   });
 }
 apply(); renderDesktop(); renderDock(); setInterval(tickClock, 1000);
-screen(`${logo}<h1>TDA OS</h1><div class="load"><i></i></div>`);
+screen(`${logo}<h2>TDA OS</h2><div class="load"><i></i></div>`);
 setTimeout(profiles, 1900);
